@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requirement Analyzer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">RA</span>
+      <div class="brand-text">
+        <span class="brand-title">Requirement Analyzer</span>
+        <span class="brand-subtitle">Feature &rarr; User Stories &rarr; Test Cases</span>
+      </div>
+    </div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+      <span class="theme-toggle-icon" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main class="layout">
+
+    <!-- Input panel -->
+    <section class="panel input-panel" aria-labelledby="input-panel-title">
+      <h2 id="input-panel-title" class="panel-title">Feature Intake</h2>
+      <p class="panel-hint">Describe the feature once. We generate the full traceable artifact set — requirements through test cases.</p>
+
+      <form id="generate-form" class="form">
+        <div class="field">
+          <label for="project">Project</label>
+          <input id="project" name="project" type="text" placeholder="e.g. Customer Portal" required>
+        </div>
+        <div class="field">
+          <label for="module">Module</label>
+          <input id="module" name="module" type="text" placeholder="e.g. Billing" required>
+        </div>
+        <div class="field">
+          <label for="feature_name">Feature Name</label>
+          <input id="feature_name" name="feature_name" type="text" placeholder="e.g. Invoice Export" required>
+        </div>
+        <div class="field">
+          <label for="domain">Business Domain</label>
+          <input id="domain" name="domain" type="text" placeholder="e.g. FinTech" required>
+        </div>
+        <div class="field">
+          <label for="feature_description">Feature Description</label>
+          <textarea id="feature_description" name="feature_description" rows="8" placeholder="Describe what the feature does, who uses it, and any known business rules..." required></textarea>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary" type="submit">
+          <span class="btn-label">Generate Artifacts</span>
+          <span class="btn-spinner" hidden aria-hidden="true"></span>
+        </button>
+
+        <div id="progress-log" class="progress-log" hidden></div>
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <!-- Results panel -->
+    <section class="panel results-panel" aria-labelledby="results-panel-title">
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true"></div>
+        <h3>No artifacts yet</h3>
+        <p>Fill in the feature intake form and click <strong>Generate Artifacts</strong> to produce Business Summary, Requirements, User Stories, Acceptance Criteria, Test Cases and the Traceability Matrix.</p>
+      </div>
+
+      <div id="results" hidden>
+
+        <div class="results-header">
+          <div>
+            <h2 id="results-panel-title" class="panel-title">Results</h2>
+            <p id="result-meta" class="panel-hint"></p>
+          </div>
+          <div class="results-actions">
+            <button id="download-json" class="btn btn-ghost" type="button">Download JSON</button>
+          </div>
+        </div>
+
+        <!-- Stat tile row -->
+        <div id="stat-tiles" class="stat-tiles"></div>
+
+        <!-- Business summary -->
+        <div class="card">
+          <h3 class="card-title">Business Summary</h3>
+          <p id="business-summary" class="body-text"></p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3 class="card-title">Assumptions</h3>
+            <ul id="assumptions-list" class="chip-list"></ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Clarifications Needed</h3>
+            <ul id="clarifications-list" class="chip-list"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Non-Functional Requirements</h3>
+          <ul id="nfr-list" class="chip-list"></ul>
+        </div>
+
+        <!-- Requirement tree -->
+        <div class="section-heading">
+          <h3>Requirements &rarr; User Stories &rarr; Test Cases</h3>
+          <div class="section-controls">
+            <button id="expand-all" class="btn btn-ghost btn-sm" type="button">Expand all</button>
+            <button id="collapse-all" class="btn btn-ghost btn-sm" type="button">Collapse all</button>
+          </div>
+        </div>
+        <div id="requirement-tree" class="requirement-tree"></div>
+
+        <!-- Traceability matrix -->
+        <details class="card matrix-card">
+          <summary class="card-title">Requirement Traceability Matrix</summary>
+          <div class="table-scroll">
+            <table id="matrix-table" class="data-table">
+              <thead>
+                <tr>
+                  <th>Requirement</th>
+                  <th>User Story</th>
+                  <th>Acceptance Criteria</th>
+                  <th>Test Case</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<template id="tpl-stat-tile">
+  <div class="stat-tile">
+    <span class="stat-label"></span>
+    <span class="stat-value"></span>
+    <div class="stat-meter" hidden><div class="stat-meter-fill"></div></div>
+  </div>
+</template>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
