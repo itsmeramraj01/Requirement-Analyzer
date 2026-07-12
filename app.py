@@ -10,6 +10,8 @@ Then open http://127.0.0.1:5000
 """
 
 import json
+import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -19,7 +21,10 @@ from generator import GenerationError, generate_with_retries
 
 app = Flask(__name__)
 
-OUTPUT_DIR = Path(__file__).parent / "output"
+# Serverless platforms (e.g. Vercel) ship a read-only source tree — only the
+# system temp dir is writable at runtime, and saved files don't persist across
+# invocations there. Locally this just uses the OS temp dir too.
+OUTPUT_DIR = Path(os.environ.get("REQUIREMENT_ANALYZER_OUTPUT_DIR", tempfile.gettempdir())) / "requirement-analyzer-output"
 REQUIRED_FIELDS = ["project", "module", "feature_name", "domain", "feature_description"]
 
 
@@ -58,11 +63,14 @@ def api_generate():
         # e.g. missing OPENAI_API_KEY
         return jsonify({"error": str(exc), "progress": progress}), 500
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_name = "".join(c if c.isalnum() else "_" for c in payload["feature_name"]).strip("_") or "feature"
-    saved_path = OUTPUT_DIR / f"{safe_name}_{timestamp}.json"
-    saved_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    saved_name = f"{safe_name}_{timestamp}.json"
+    try:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUTPUT_DIR / saved_name).write_text(json.dumps(data, indent=2), encoding="utf-8")
+    except OSError:
+        saved_name = None
 
     return jsonify(
         {
@@ -72,7 +80,7 @@ def api_generate():
             "duplicate_test_case_ids": result.duplicate_test_case_ids,
             "missing_traceability_count": result.missing_traceability_count,
             "progress": progress,
-            "saved_as": saved_path.name,
+            "saved_as": saved_name or "requirement-analysis.json",
         }
     )
 
